@@ -15,14 +15,14 @@ export default async function DashboardPage() {
 
   try {
     stats = {
-      services: await prisma.service.count(),
-      posts: await prisma.blogPost.count(),
+      services: await prisma.service.count({ where: { deletedAt: null } }),
+      posts: await prisma.blogPost.count({ where: { deletedAt: null } }),
       messages: await prisma.contactMessage.count(),
       unreadMessages: await prisma.contactMessage.count({ where: { isRead: false } }),
       galleryItems: await prisma.galleryItem.count(),
     };
     recentMessages = await prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 5 });
-    recentPosts = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" }, take: 5 });
+    recentPosts = await prisma.blogPost.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 5 });
   } catch {}
 
   return (

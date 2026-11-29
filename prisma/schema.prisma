@@ -29,6 +29,7 @@ model Service {
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  deletedAt       DateTime?
 }
 
 model BlogPost {
@@ -48,6 +49,7 @@ model BlogPost {
   tags      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime?
   categoryRef Category? @relation(fields: [categoryId], references: [id])
 }
 
@@ -94,4 +96,11 @@ model SiteSetting {
   id    String @id @default("site")
   key   String @unique
   value String
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  createdAt DateTime @default(now())
 }

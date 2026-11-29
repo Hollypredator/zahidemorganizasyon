@@ -1,8 +1,8 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getActiveServices, getServiceBySlug, getGalleryItems } from "@/lib/site-data";
+import { getActiveServices, getServiceBySlug, getGalleryItems, findRedirect } from "@/lib/site-data";
 import { siteConfig, priorityDistricts, services as fallbackServices } from "@/lib/data";
 import { getServiceSeo } from "@/lib/seo";
 import { slugifyTr } from "@/lib/slugify";
@@ -39,9 +39,16 @@ export default async function HizmetDetayPage({ params }: { params: Promise<{ sl
 
   const dbService = await getServiceBySlug(slug);
 
-  const fallback = fallbackServices.find((s) => s.slug === slug);
+  // Veritabani doluysa tek dogruluk kaynagi odur: panelde silinen/cop kutusundaki
+  // bir hizmet, data.ts yedeginden tekrar yayinlanmaz.
+  const dbHasData = (await getActiveServices()).length > 0;
+  const fallback = dbHasData ? undefined : fallbackServices.find((s) => s.slug === slug);
   const service = dbService || fallback;
-  if (!service) notFound();
+  if (!service) {
+    const to = await findRedirect(`/hizmetler/${slug}`);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
 
   const title = service.title;
   const description = service.description;

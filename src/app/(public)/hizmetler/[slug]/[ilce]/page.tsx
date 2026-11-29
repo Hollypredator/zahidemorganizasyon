@@ -1,7 +1,7 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
-import { getActiveServices, getServiceBySlug } from "@/lib/site-data";
+import { getActiveServices, getServiceBySlug, findRedirect } from "@/lib/site-data";
 import { siteConfig, districts, services as fallbackServices } from "@/lib/data";
 import { isIndexableDistrict, ilceSeoTitle, ilceSeoDescription } from "@/lib/seo";
 import { getDistrictInfo, ilceFaqs } from "@/lib/districts";
@@ -72,9 +72,14 @@ export default async function HizmetIlcePage({ params }: { params: Promise<{ slu
   if (!district) notFound();
 
   const dbService = await getServiceBySlug(slug);
-  const fallback = fallbackServices.find((s) => s.slug === slug);
+  const dbHasData = (await getActiveServices()).length > 0;
+  const fallback = dbHasData ? undefined : fallbackServices.find((s) => s.slug === slug);
   const service = dbService || fallback;
-  if (!service) notFound();
+  if (!service) {
+    const to = await findRedirect(`/hizmetler/${slug}`);
+    if (to) permanentRedirect(`${to}/${ilce}`);
+    notFound();
+  }
 
   const title = service.title;
   const description = service.description;

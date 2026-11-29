@@ -23,6 +23,8 @@ interface Settings {
   googleAnalytics: string;
   customHeadCode: string;
   customBodyCode: string;
+  customHeadEnabled: string;
+  customBodyEnabled: string;
 }
 
 const defaultSettings: Settings = {
@@ -43,6 +45,8 @@ const defaultSettings: Settings = {
   googleAnalytics: "",
   customHeadCode: "",
   customBodyCode: "",
+  customHeadEnabled: "1",
+  customBodyEnabled: "1",
 };
 
 const tabs = [
@@ -77,7 +81,7 @@ export default function AdminAyarlarPage() {
     setSaving(true);
     try {
       const res = await fetch("/api/admin/ayarlar", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
-      if (res.ok) { toast("Ayarlar kaydedildi", "success"); } else { toast("Kaydedilemedi", "error"); }
+      if (res.ok) { toast("Ayarlar kaydedildi", "success"); } else { toast((await res.json().catch(() => ({}))).error || "Kaydedilemedi", "error"); }
     } catch { toast("Bağlantı hatası", "error"); } finally { setSaving(false); }
   };
 
@@ -196,10 +200,16 @@ export default function AdminAyarlarPage() {
         {activeTab === "code" && (
           <div className="space-y-5">
             <p className="text-sm text-foreground/60">
-              Google Analytics, Google Ads, Tag Manager, Meta Pixel gibi ölçüm kodlarını buraya yapıştırın. Kod sitenin tüm sayfalarında çalışır. Kaydettikten sonra sitede birkaç saniye içinde görünür.
+              Google Analytics, Google Ads, Tag Manager, Meta Pixel gibi ölçüm kodlarını buraya yapıştırın. Kod sitenin tüm sayfalarında çalışır. Kaydedilmeden önce hatalı kodlar (kapanmamış etiket vb.) otomatik reddedilir. Bir kod sorun çıkarırsa sağdaki anahtarla kapatabilirsiniz, silmeniz gerekmez.
             </p>
             <div>
-              <label className="block text-sm font-medium text-foreground/80 mb-1">Head Kodu</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-foreground/80">Head Kodu</label>
+                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="checkbox" checked={settings.customHeadEnabled !== "0"} onChange={(e) => update("customHeadEnabled", e.target.checked ? "1" : "0")} className="w-4 h-4 rounded" />
+                  <span className={settings.customHeadEnabled !== "0" ? "text-green-600" : "text-muted"}>{settings.customHeadEnabled !== "0" ? "Açık" : "Kapalı (sitede çalışmaz)"}</span>
+                </label>
+              </div>
               <p className="text-xs text-foreground/50 mb-2">Sayfanın &lt;head&gt; bölümünün sonuna eklenir. Google etiketi (gtag) ve çoğu ölçüm kodu buraya girer.</p>
               <textarea
                 value={settings.customHeadCode}
@@ -211,7 +221,13 @@ export default function AdminAyarlarPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground/80 mb-1">Body Kodu</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-foreground/80">Body Kodu</label>
+                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="checkbox" checked={settings.customBodyEnabled !== "0"} onChange={(e) => update("customBodyEnabled", e.target.checked ? "1" : "0")} className="w-4 h-4 rounded" />
+                  <span className={settings.customBodyEnabled !== "0" ? "text-green-600" : "text-muted"}>{settings.customBodyEnabled !== "0" ? "Açık" : "Kapalı (sitede çalışmaz)"}</span>
+                </label>
+              </div>
               <p className="text-xs text-foreground/50 mb-2">&lt;body&gt; açıldıktan hemen sonra eklenir. Tag Manager&apos;ın &lt;noscript&gt; kodu gibi body gerektiren kodlar için.</p>
               <textarea
                 value={settings.customBodyCode}
@@ -224,6 +240,14 @@ export default function AdminAyarlarPage() {
             </div>
           </div>
         )}
+      </div>
+
+      <div className="glass-card p-5 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="font-semibold text-foreground text-sm">Yedek</div>
+          <p className="text-xs text-muted mt-1">Hizmetler, blog yazıları, galeri, ayarlar ve mesajların tam bir kopyasını indirir. Büyük değişikliklerden önce almanızı öneririz.</p>
+        </div>
+        <a href="/api/admin/yedek" className="bg-primary text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-dark transition-colors text-center shrink-0">Yedeği İndir (JSON)</a>
       </div>
     </AdminLayout>
   );

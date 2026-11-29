@@ -18,9 +18,10 @@ interface Service {
   image: string | null;
   order: number;
   isActive: boolean;
+  deletedAt: string | null;
 }
 
-const emptyService: Omit<Service, "id"> = {
+const emptyService: Omit<Service, "id" | "deletedAt"> = {
   title: "",
   slug: "",
   description: "",
@@ -48,6 +49,8 @@ export default function AdminHizmetlerPage() {
   const [form, setForm] = useState(emptyService);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [showTrash, setShowTrash] = useState(false);
+  const [permanentId, setPermanentId] = useState<string | null>(null);
   const toast = useToast();
 
   const fetchServices = async () => {
@@ -101,7 +104,7 @@ export default function AdminHizmetlerPage() {
         setModalOpen(false);
         fetchServices();
       } else {
-        toast("Hata oluştu", "error");
+        toast((await res.json().catch(() => ({}))).error || "Hata oluştu", "error");
       }
     } catch {
       toast("Bağlantı hatası", "error");
@@ -117,16 +120,28 @@ export default function AdminHizmetlerPage() {
         body: JSON.stringify({ id: deleteId }),
       });
       if (res.ok) {
-        toast("Hizmet silindi", "success");
+        toast("Hizmet çöp kutusuna taşındı", "success");
         fetchServices();
       } else {
-        toast("Silinemedi", "error");
+        toast((await res.json().catch(() => ({}))).error || "Silinemedi", "error");
       }
     } catch {
       toast("Bağlantı hatası", "error");
     } finally {
       setDeleteId(null);
     }
+  };
+
+  const handleRestore = async (id: string) => {
+    const res = await fetch("/api/admin/hizmetler", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, restore: true }) });
+    if (res.ok) { toast("Hizmet geri yüklendi", "success"); fetchServices(); } else { toast((await res.json().catch(() => ({}))).error || "Geri yüklenemedi", "error"); }
+  };
+
+  const handlePermanent = async () => {
+    if (!permanentId) return;
+    const res = await fetch("/api/admin/hizmetler", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: permanentId, permanent: true }) });
+    if (res.ok) { toast("Hizmet kalıcı olarak silindi", "success"); fetchServices(); } else { toast((await res.json().catch(() => ({}))).error || "Silinemedi", "error"); }
+    setPermanentId(null);
   };
 
   const toggleActive = async (s: Service) => {
@@ -141,7 +156,8 @@ export default function AdminHizmetlerPage() {
     } catch {}
   };
 
-  const filtered = services.filter((s) => s.title.toLowerCase().includes(search.toLowerCase()));
+  const trashCount = services.filter((s) => s.deletedAt).length;
+  const filtered = services.filter((s) => (showTrash ? !!s.deletedAt : !s.deletedAt) && s.title.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <AdminLayout>
@@ -156,7 +172,11 @@ export default function AdminHizmetlerPage() {
         </button>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="inline-flex rounded-full bg-white/40 p-1 text-sm">
+          <button onClick={() => setShowTrash(false)} className={`px-4 py-1.5 rounded-full transition-colors ${!showTrash ? "bg-primary text-white" : "text-muted"}`}>Hizmetler</button>
+          <button onClick={() => setShowTrash(true)} className={`px-4 py-1.5 rounded-full transition-colors ${showTrash ? "bg-primary text-white" : "text-muted"}`}>Çöp Kutusu{trashCount > 0 ? ` (${trashCount})` : ""}</button>
+        </div>
         <input
           type="text"
           placeholder="Hizmet ara..."
@@ -171,7 +191,7 @@ export default function AdminHizmetlerPage() {
           <div className="p-8 text-center text-muted">Yükleniyor...</div>
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center text-muted">
-            {search ? "Sonuç bulunamadı" : "Henüz hizmet eklenmemiş."}
+            {search ? "Sonuç bulunamadı" : showTrash ? "Çöp kutusu boş." : "Henüz hizmet eklenmemiş."}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -204,8 +224,17 @@ export default function AdminHizmetlerPage() {
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center gap-2 justify-end">
-                        <button onClick={() => openEdit(s)} className="text-primary text-xs hover:underline">Düzenle</button>
-                        <button onClick={() => setDeleteId(s.id)} className="text-red-400 text-xs hover:underline">Sil</button>
+                        {showTrash ? (
+                          <>
+                            <button onClick={() => handleRestore(s.id)} className="text-primary text-xs hover:underline">Geri Yükle</button>
+                            <button onClick={() => setPermanentId(s.id)} className="text-red-400 text-xs hover:underline">Kalıcı Sil</button>
+                          </>
+                        ) : (
+                          <>
+                            <button onClick={() => openEdit(s)} className="text-primary text-xs hover:underline">Düzenle</button>
+                            <button onClick={() => setDeleteId(s.id)} className="text-red-400 text-xs hover:underline">Sil</button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -224,8 +253,11 @@ export default function AdminHizmetlerPage() {
               <input type="text" value={form.title} onChange={(e) => handleTitleChange(e.target.value)} required className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground/80 mb-1">Slug</label>
+              <label className="block text-sm font-medium text-foreground/80 mb-1">Sayfa Adresi (slug)</label>
               <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" />
+              {editing && form.slug !== editing.slug && (
+                <p className="mt-1 text-xs text-amber-600">Sayfa adresi değişiyor. Eski adres (/hizmetler/{editing.slug}) otomatik olarak yenisine yönlendirilecek, Google bağlantıları bozulmaz.</p>
+              )}
             </div>
           </div>
 
@@ -273,9 +305,17 @@ export default function AdminHizmetlerPage() {
         open={!!deleteId}
         onConfirm={handleDelete}
         onCancel={() => setDeleteId(null)}
-        title="Hizmeti Sil"
-        message="Bu hizmet silinecek. Bu işlem geri alınamaz."
-        confirmText="Sil"
+        title="Hizmeti Çöp Kutusuna Taşı"
+        message="Hizmet sitede görünmez olur. Çöp Kutusu sekmesinden istediğiniz zaman geri yükleyebilirsiniz."
+        confirmText="Çöp Kutusuna Taşı"
+      />
+      <ConfirmDialog
+        open={!!permanentId}
+        onConfirm={handlePermanent}
+        onCancel={() => setPermanentId(null)}
+        title="Kalıcı Olarak Sil"
+        message="Bu hizmet tamamen silinecek. Bu işlem geri alınamaz."
+        confirmText="Kalıcı Sil"
       />
     </AdminLayout>
   );

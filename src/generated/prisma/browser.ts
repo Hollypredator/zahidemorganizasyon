@@ -57,3 +57,8 @@ export type ActivityLog = Prisma.ActivityLogModel
  * 
  */
 export type SiteSetting = Prisma.SiteSettingModel
+/**
+ * Model Redirect
+ * 
+ */
+export type Redirect = Prisma.RedirectModel

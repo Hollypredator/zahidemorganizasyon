@@ -72,10 +72,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {s.googleAnalytics && (
           <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${s.googleAnalytics}');` }} />
         )}
-        <CustomCode html={s.customHeadCode} id="head" />
+        <CustomCode html={s.customHeadEnabled === "0" ? "" : s.customHeadCode} id="head" />
       </head>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
-        <CustomCode html={s.customBodyCode} id="body" />
+        <CustomCode html={s.customBodyEnabled === "0" ? "" : s.customBodyCode} id="body" />
         {children}
       </body>
     </html>

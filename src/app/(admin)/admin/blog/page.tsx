@@ -23,6 +23,7 @@ interface Post {
   focusKeyword: string | null;
   tags: string | null;
   createdAt: string;
+  deletedAt: string | null;
 }
 
 interface Category {
@@ -31,7 +32,7 @@ interface Category {
   slug: string;
 }
 
-const emptyPost: Omit<Post, "id" | "createdAt"> = {
+const emptyPost: Omit<Post, "id" | "createdAt" | "deletedAt"> = {
   title: "",
   slug: "",
   content: "",
@@ -70,7 +71,8 @@ export default function AdminBlogPage() {
   const [form, setForm] = useState(emptyPost);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
+  const [filter, setFilter] = useState<"all" | "published" | "draft" | "trash">("all");
+  const [permanentId, setPermanentId] = useState<string | null>(null);
   const toast = useToast();
 
   const fetchData = async () => {
@@ -104,7 +106,7 @@ export default function AdminBlogPage() {
       const body = editing ? { id: editing.id, ...form } : form;
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (res.ok) { toast(editing ? "Yazı güncellendi" : "Yazı eklendi", "success"); setModalOpen(false); fetchData(); }
-      else toast("Hata oluştu", "error");
+      else toast((await res.json().catch(() => ({}))).error || "Hata oluştu", "error");
     } catch { toast("Bağlantı hatası", "error"); }
   };
 
@@ -112,8 +114,20 @@ export default function AdminBlogPage() {
     if (!deleteId) return;
     try {
       const res = await fetch("/api/admin/blog", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: deleteId }) });
-      if (res.ok) { toast("Yazı silindi", "success"); fetchData(); } else toast("Silinemedi", "error");
+      if (res.ok) { toast("Yazı çöp kutusuna taşındı", "success"); fetchData(); } else toast((await res.json().catch(() => ({}))).error || "Silinemedi", "error");
     } catch { toast("Bağlantı hatası", "error"); } finally { setDeleteId(null); }
+  };
+
+  const handleRestore = async (id: string) => {
+    const res = await fetch("/api/admin/blog", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, restore: true }) });
+    if (res.ok) { toast("Yazı geri yüklendi", "success"); fetchData(); } else toast((await res.json().catch(() => ({}))).error || "Geri yüklenemedi", "error");
+  };
+
+  const handlePermanent = async () => {
+    if (!permanentId) return;
+    const res = await fetch("/api/admin/blog", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: permanentId, permanent: true }) });
+    if (res.ok) { toast("Yazı kalıcı olarak silindi", "success"); fetchData(); } else toast((await res.json().catch(() => ({}))).error || "Silinemedi", "error");
+    setPermanentId(null);
   };
 
   const togglePublish = async (p: Post) => {
@@ -125,6 +139,8 @@ export default function AdminBlogPage() {
 
   const filtered = posts.filter((p) => {
     const matchSearch = p.title.toLowerCase().includes(search.toLowerCase());
+    if (filter === "trash") return !!p.deletedAt && matchSearch;
+    if (p.deletedAt) return false;
     const matchFilter = filter === "all" || (filter === "published" && p.published) || (filter === "draft" && !p.published);
     return matchSearch && matchFilter;
   });
@@ -145,9 +161,9 @@ export default function AdminBlogPage() {
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <input type="text" placeholder="Yazı ara..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" />
         <div className="flex gap-2">
-          {(["all", "published", "draft"] as const).map((f) => (
+          {(["all", "published", "draft", "trash"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-full text-xs font-medium transition-colors ${filter === f ? "bg-primary text-white" : "bg-white/10 text-muted hover:text-foreground"}`}>
-              {f === "all" ? "Tümü" : f === "published" ? "Yayında" : "Taslak"}
+              {f === "all" ? "Tümü" : f === "published" ? "Yayında" : f === "draft" ? "Taslak" : `Çöp Kutusu${posts.filter((x) => x.deletedAt).length ? ` (${posts.filter((x) => x.deletedAt).length})` : ""}`}
             </button>
           ))}
         </div>
@@ -155,7 +171,7 @@ export default function AdminBlogPage() {
 
       <div className="glass-card overflow-hidden">
         {loading ? <div className="p-8 text-center text-muted">Yükleniyor...</div> : filtered.length === 0 ? (
-          <div className="p-8 text-center text-muted">{search ? "Sonuç bulunamadı" : "Henüz blog yazısı yok."}</div>
+          <div className="p-8 text-center text-muted">{search ? "Sonuç bulunamadı" : filter === "trash" ? "Çöp kutusu boş." : "Henüz blog yazısı yok."}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -187,8 +203,17 @@ export default function AdminBlogPage() {
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center gap-2 justify-end">
-                        <button onClick={() => openEdit(p)} className="text-primary text-xs hover:underline">Düzenle</button>
-                        <button onClick={() => setDeleteId(p.id)} className="text-red-400 text-xs hover:underline">Sil</button>
+                        {p.deletedAt ? (
+                          <>
+                            <button onClick={() => handleRestore(p.id)} className="text-primary text-xs hover:underline">Geri Yükle</button>
+                            <button onClick={() => setPermanentId(p.id)} className="text-red-400 text-xs hover:underline">Kalıcı Sil</button>
+                          </>
+                        ) : (
+                          <>
+                            <button onClick={() => openEdit(p)} className="text-primary text-xs hover:underline">Düzenle</button>
+                            <button onClick={() => setDeleteId(p.id)} className="text-red-400 text-xs hover:underline">Sil</button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -207,9 +232,12 @@ export default function AdminBlogPage() {
               <input type="text" value={form.title} onChange={(e) => handleTitleChange(e.target.value)} required className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground/80 mb-1">Slug</label>
+              <label className="block text-sm font-medium text-foreground/80 mb-1">Sayfa Adresi (slug)</label>
               <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" />
               {form.slug && <p className="text-xs text-muted mt-1 truncate">zahidemorganizasyon.com/blog/{form.slug}</p>}
+              {editing && form.slug !== editing.slug && (
+                <p className="mt-1 text-xs text-amber-600">Sayfa adresi değişiyor. Eski adres (/blog/{editing.slug}) otomatik olarak yenisine yönlendirilecek, Google bağlantıları bozulmaz.</p>
+              )}
             </div>
           </div>
 
@@ -297,7 +325,8 @@ export default function AdminBlogPage() {
         </form>
       </Modal>
 
-      <ConfirmDialog open={!!deleteId} onConfirm={handleDelete} onCancel={() => setDeleteId(null)} title="Yazıyı Sil" message="Bu yazı silinecek. Bu işlem geri alınamaz." confirmText="Sil" />
+      <ConfirmDialog open={!!deleteId} onConfirm={handleDelete} onCancel={() => setDeleteId(null)} title="Yazıyı Çöp Kutusuna Taşı" message="Yazı sitede görünmez olur. Çöp Kutusu sekmesinden istediğiniz zaman geri yükleyebilirsiniz." confirmText="Çöp Kutusuna Taşı" />
+      <ConfirmDialog open={!!permanentId} onConfirm={handlePermanent} onCancel={() => setPermanentId(null)} title="Kalıcı Olarak Sil" message="Bu yazı tamamen silinecek. Bu işlem geri alınamaz." confirmText="Kalıcı Sil" />
     </AdminLayout>
   );
 }

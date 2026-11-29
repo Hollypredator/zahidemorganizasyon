@@ -1,7 +1,7 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
-import { getPublishedPosts, getPublishedPostBySlug } from "@/lib/site-data";
+import { getPublishedPosts, getPublishedPostBySlug, findRedirect } from "@/lib/site-data";
 import { siteConfig } from "@/lib/data";
 import { FluidShapes } from "@/components/ui/FluidShapes";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -51,7 +51,11 @@ export default async function BlogDetayPage({ params }: { params: Promise<{ slug
   const { slug } = await params;
 
   const post = await getPublishedPostBySlug(slug);
-  if (!post) notFound();
+  if (!post) {
+    const to = await findRedirect(`/blog/${slug}`);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
 
   const tagList = post.tags ? post.tags.split(",").map((t) => t.trim()).filter(Boolean) : [];
   const faqs = extractFaqs(post.content);

@@ -42,7 +42,7 @@ function rewriteUrls<T>(value: T): T {
 const warnedKeys = new Set<string>();
 
 function cachedQuery<T>(key: string, query: () => Promise<T>, buildFallback: T) {
-  const cached = unstable_cache(async () => rewriteUrls(await query()), ["site-data-v4", key], {
+  const cached = unstable_cache(async () => rewriteUrls(await query()), ["site-data-v5", key], {
     tags: [SITE_DATA_TAG],
   });
   return async (): Promise<T> => {
@@ -83,13 +83,33 @@ const settingsQuery = cachedQuery(
 
 const servicesQuery = cachedQuery(
   "services",
-  () => prisma.service.findMany({ orderBy: { order: "asc" } }),
+  () => prisma.service.findMany({ where: { deletedAt: null }, orderBy: { order: "asc" } }),
   [] as Service[],
 );
 
+const redirectsQuery = cachedQuery(
+  "redirects",
+  async () => {
+    const rows = await prisma.redirect.findMany();
+    const map: Record<string, string> = {};
+    rows.forEach((r) => { map[r.fromPath] = r.toPath; });
+    return map;
+  },
+  {} as Record<string, string>,
+);
+
+// Sayfa adresi degistirilmis (slug) icerikler icin eski adresin yeni adresini dondurur.
+export async function findRedirect(path: string): Promise<string | null> {
+  try {
+    return (await redirectsQuery())[path] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const postsQuery = cachedQuery(
   "published-posts",
-  () => prisma.blogPost.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } }),
+  () => prisma.blogPost.findMany({ where: { published: true, deletedAt: null }, orderBy: { createdAt: "desc" } }),
   [] as BlogPost[],
 );
 

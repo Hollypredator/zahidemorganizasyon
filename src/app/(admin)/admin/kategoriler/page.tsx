@@ -39,13 +39,13 @@ export default function AdminKategorilerPage() {
       const method = editing ? "PUT" : "POST";
       const body = editing ? { id: editing.id, ...form } : form;
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (res.ok) { toast(editing ? "Kategori güncellendi" : "Kategori eklendi", "success"); setModalOpen(false); fetchCategories(); } else toast("Hata", "error");
+      if (res.ok) { toast(editing ? "Kategori güncellendi" : "Kategori eklendi", "success"); setModalOpen(false); fetchCategories(); } else toast((await res.json().catch(() => ({}))).error || "Hata", "error");
     } catch { toast("Bağlantı hatası", "error"); }
   };
 
   const handleDelete = async () => {
     if (!deleteId) return;
-    try { const res = await fetch("/api/admin/kategoriler", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: deleteId }) }); if (res.ok) { toast("Kategori silindi", "success"); fetchCategories(); } else toast("Silinemedi", "error"); } catch {} finally { setDeleteId(null); }
+    try { const res = await fetch("/api/admin/kategoriler", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: deleteId }) }); if (res.ok) { toast("Kategori silindi", "success"); fetchCategories(); } else toast((await res.json().catch(() => ({}))).error || "Silinemedi", "error"); } catch {} finally { setDeleteId(null); }
   };
 
   return (

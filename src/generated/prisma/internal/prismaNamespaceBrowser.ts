@@ -58,7 +58,8 @@ export const ModelName = {
   GalleryItem: 'GalleryItem',
   Category: 'Category',
   ActivityLog: 'ActivityLog',
-  SiteSetting: 'SiteSetting'
+  SiteSetting: 'SiteSetting',
+  Redirect: 'Redirect'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -101,7 +102,8 @@ export const ServiceScalarFieldEnum = {
   order: 'order',
   isActive: 'isActive',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
@@ -123,7 +125,8 @@ export const BlogPostScalarFieldEnum = {
   focusKeyword: 'focusKeyword',
   tags: 'tags',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type BlogPostScalarFieldEnum = (typeof BlogPostScalarFieldEnum)[keyof typeof BlogPostScalarFieldEnum]
@@ -186,6 +189,16 @@ export const SiteSettingScalarFieldEnum = {
 } as const
 
 export type SiteSettingScalarFieldEnum = (typeof SiteSettingScalarFieldEnum)[keyof typeof SiteSettingScalarFieldEnum]
+
+
+export const RedirectScalarFieldEnum = {
+  id: 'id',
+  fromPath: 'fromPath',
+  toPath: 'toPath',
+  createdAt: 'createdAt'
+} as const
+
+export type RedirectScalarFieldEnum = (typeof RedirectScalarFieldEnum)[keyof typeof RedirectScalarFieldEnum]
 
 
 export const SortOrder = {

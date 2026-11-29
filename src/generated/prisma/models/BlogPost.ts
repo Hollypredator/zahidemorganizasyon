@@ -41,6 +41,7 @@ export type BlogPostMinAggregateOutputType = {
   tags: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type BlogPostMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type BlogPostMaxAggregateOutputType = {
   tags: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type BlogPostCountAggregateOutputType = {
@@ -79,6 +81,7 @@ export type BlogPostCountAggregateOutputType = {
   tags: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -100,6 +103,7 @@ export type BlogPostMinAggregateInputType = {
   tags?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type BlogPostMaxAggregateInputType = {
@@ -119,6 +123,7 @@ export type BlogPostMaxAggregateInputType = {
   tags?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type BlogPostCountAggregateInputType = {
@@ -138,6 +143,7 @@ export type BlogPostCountAggregateInputType = {
   tags?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -230,6 +236,7 @@ export type BlogPostGroupByOutputType = {
   tags: string | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: BlogPostCountAggregateOutputType | null
   _min: BlogPostMinAggregateOutputType | null
   _max: BlogPostMaxAggregateOutputType | null
@@ -270,6 +277,7 @@ export type BlogPostWhereInput = {
   tags?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   categoryRef?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
 }
 
@@ -290,6 +298,7 @@ export type BlogPostOrderByWithRelationInput = {
   tags?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryRef?: Prisma.CategoryOrderByWithRelationInput
 }
 
@@ -313,6 +322,7 @@ export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
   tags?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   categoryRef?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
 }, "id" | "slug">
 
@@ -333,6 +343,7 @@ export type BlogPostOrderByWithAggregationInput = {
   tags?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BlogPostCountOrderByAggregateInput
   _max?: Prisma.BlogPostMaxOrderByAggregateInput
   _min?: Prisma.BlogPostMinOrderByAggregateInput
@@ -358,6 +369,7 @@ export type BlogPostScalarWhereWithAggregatesInput = {
   tags?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BlogPost"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BlogPost"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BlogPost"> | Date | string | null
 }
 
 export type BlogPostCreateInput = {
@@ -376,6 +388,7 @@ export type BlogPostCreateInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   categoryRef?: Prisma.CategoryCreateNestedOneWithoutPostsInput
 }
 
@@ -396,6 +409,7 @@ export type BlogPostUncheckedCreateInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BlogPostUpdateInput = {
@@ -414,6 +428,7 @@ export type BlogPostUpdateInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categoryRef?: Prisma.CategoryUpdateOneWithoutPostsNestedInput
 }
 
@@ -434,6 +449,7 @@ export type BlogPostUncheckedUpdateInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BlogPostCreateManyInput = {
@@ -453,6 +469,7 @@ export type BlogPostCreateManyInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BlogPostUpdateManyMutationInput = {
@@ -471,6 +488,7 @@ export type BlogPostUpdateManyMutationInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BlogPostUncheckedUpdateManyInput = {
@@ -490,6 +508,7 @@ export type BlogPostUncheckedUpdateManyInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BlogPostCountOrderByAggregateInput = {
@@ -509,6 +528,7 @@ export type BlogPostCountOrderByAggregateInput = {
   tags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BlogPostMaxOrderByAggregateInput = {
@@ -528,6 +548,7 @@ export type BlogPostMaxOrderByAggregateInput = {
   tags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BlogPostMinOrderByAggregateInput = {
@@ -547,6 +568,7 @@ export type BlogPostMinOrderByAggregateInput = {
   tags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BlogPostListRelationFilter = {
@@ -617,6 +639,7 @@ export type BlogPostCreateWithoutCategoryRefInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BlogPostUncheckedCreateWithoutCategoryRefInput = {
@@ -635,6 +658,7 @@ export type BlogPostUncheckedCreateWithoutCategoryRefInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BlogPostCreateOrConnectWithoutCategoryRefInput = {
@@ -683,6 +707,7 @@ export type BlogPostScalarWhereInput = {
   tags?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
 }
 
 export type BlogPostCreateManyCategoryRefInput = {
@@ -701,6 +726,7 @@ export type BlogPostCreateManyCategoryRefInput = {
   tags?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BlogPostUpdateWithoutCategoryRefInput = {
@@ -719,6 +745,7 @@ export type BlogPostUpdateWithoutCategoryRefInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BlogPostUncheckedUpdateWithoutCategoryRefInput = {
@@ -737,6 +764,7 @@ export type BlogPostUncheckedUpdateWithoutCategoryRefInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BlogPostUncheckedUpdateManyWithoutCategoryRefInput = {
@@ -755,6 +783,7 @@ export type BlogPostUncheckedUpdateManyWithoutCategoryRefInput = {
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -776,6 +805,7 @@ export type BlogPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   tags?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   categoryRef?: boolean | Prisma.BlogPost$categoryRefArgs<ExtArgs>
 }, ExtArgs["result"]["blogPost"]>
 
@@ -796,6 +826,7 @@ export type BlogPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   tags?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   categoryRef?: boolean | Prisma.BlogPost$categoryRefArgs<ExtArgs>
 }, ExtArgs["result"]["blogPost"]>
 
@@ -816,6 +847,7 @@ export type BlogPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   tags?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   categoryRef?: boolean | Prisma.BlogPost$categoryRefArgs<ExtArgs>
 }, ExtArgs["result"]["blogPost"]>
 
@@ -836,9 +868,10 @@ export type BlogPostSelectScalar = {
   tags?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "content" | "excerpt" | "category" | "categoryId" | "image" | "author" | "published" | "seoTitle" | "seoDescription" | "focusKeyword" | "tags" | "createdAt" | "updatedAt", ExtArgs["result"]["blogPost"]>
+export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "content" | "excerpt" | "category" | "categoryId" | "image" | "author" | "published" | "seoTitle" | "seoDescription" | "focusKeyword" | "tags" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["blogPost"]>
 export type BlogPostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categoryRef?: boolean | Prisma.BlogPost$categoryRefArgs<ExtArgs>
 }
@@ -871,6 +904,7 @@ export type $BlogPostPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     tags: string | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["blogPost"]>
   composites: {}
 }
@@ -1311,6 +1345,7 @@ export interface BlogPostFieldRefs {
   readonly tags: Prisma.FieldRef<"BlogPost", 'String'>
   readonly createdAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
 }
     
 
