@@ -61,21 +61,6 @@ const iconMap: Record<string, React.ReactNode> = {
   ),
 };
 
-const bentoLayout = [
-  { span: "large" },    // 0  Doğum Günü
-  { span: "small" },    // 1  Mezuniyet
-  { span: "large" },    // 2  Söz & Nişan
-  { span: "small" },    // 3  Sevgililer Günü
-  { span: "wide" },     // 4  Açılış
-  { span: "small" },    // 5  Masa Sandalye
-  { span: "wide" },     // 6  Kokteyl
-  { span: "small" },    // 7  Yapay Ağaç
-  { span: "small" },    // 8  Yapay Çiçek
-  { span: "small" },    // 9  Piknik
-  { span: "small" },    // 10 Sünnet
-  { span: "small" },    // 11 Balon
-];
-
 export function ServiceCard({
   title,
   slug,
@@ -91,117 +76,43 @@ export function ServiceCard({
   image?: string | null;
   index: number;
 }) {
-  const layout = bentoLayout[index] ?? { span: "small" };
   // Uploaded service images are already resized/compressed server-side on
   // upload, so skip Next's own optimization pass for them — it re-fetches the
   // image from our storage CDN, and that server-to-server hop has proven
   // unreliable for a freshly-provisioned custom domain in a way that direct
   // browser access to the same URL is not.
-  const isRemoteImage = !!image && /^https?:\/\//.test(image);
-  const isLarge = layout.span === "large";
-  const isWide = layout.span === "wide";
-  const isSmall = layout.span === "small";
-  const showImage = isLarge;
-  const spanClasses = isLarge
-    ? "md:col-span-2 md:row-span-2"
-    : isWide
-      ? "md:col-span-2"
-      : "md:col-span-1";
+  const isRemoteImage = !!image && image.startsWith("http");
 
+  // Tum kartlar esit boyutta ve gorsel tam gorunur; kac hizmet olursa olsun
+  // (panelden eklenip silinse bile) yerlesim bozulmaz, bos hucre kalmaz.
   return (
-    <Link
-      href={`/hizmetler/${slug}`}
-      className={`group relative ${spanClasses}`}
-    >
-      <GlassCard className={`h-full p-0 flex flex-col relative overflow-hidden ${isLarge ? "" : ""}`}>
-        {showImage && image && (
-          <div className="relative w-full h-full min-h-[200px] md:min-h-[280px] overflow-hidden">
-            <Image
-              src={image}
-              alt={title}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover group-hover:scale-110 transition-transform duration-500"
-              priority={index === 0}
-              unoptimized={isRemoteImage}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-              <div className="text-white/90 mb-2">{iconMap[icon] || iconMap.Ring}</div>
-              <h3 className="font-headline font-bold text-white text-xl md:text-2xl mb-1">{title}</h3>
-              <p className="text-white/70 text-sm leading-relaxed">{description}</p>
-              <div className="mt-3 flex items-center gap-1 text-white/90 text-sm font-medium group-hover:gap-2 transition-all">
-                Detaylı Bilgi
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
+    <Link href={`/hizmetler/${slug}`} className="group relative block">
+      <GlassCard className="p-0 relative overflow-hidden aspect-[4/5] sm:aspect-[4/5]">
+        {image ? (
+          <Image
+            src={image}
+            alt={title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            priority={index < 4}
+            unoptimized={isRemoteImage}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-primary/10 to-background" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 p-5">
+          <div className="text-white/90 mb-2">{iconMap[icon] || iconMap.Ring}</div>
+          <h3 className="font-headline font-bold text-white text-lg md:text-xl mb-1">{title}</h3>
+          <p className="text-white/75 text-xs md:text-sm leading-relaxed line-clamp-2">{description}</p>
+          <div className="mt-3 flex items-center gap-1 text-white/90 text-sm font-medium group-hover:gap-2 transition-all">
+            Detaylı Bilgi
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
+            </svg>
           </div>
-        )}
-
-        {isSmall && (
-          <>
-            {image && (
-              <div className="absolute inset-0 overflow-hidden">
-                <Image
-                  src={image}
-                  alt={title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  className="object-cover group-hover:scale-110 transition-transform duration-500 opacity-30"
-                  unoptimized={isRemoteImage}
-                />
-                <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-primary/20" />
-              </div>
-            )}
-            <div className="relative p-5 md:p-6 w-full flex flex-col justify-between min-h-[180px]">
-              <div className="fluid-shape w-32 h-32 bg-primary/10 -top-10 -right-10 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
-              <div className="relative">
-                <div className="text-primary mb-3">{iconMap[icon] || iconMap.Ring}</div>
-                <h3 className="font-headline font-bold text-foreground mb-2 text-base">{title}</h3>
-                <p className="text-muted text-xs leading-relaxed line-clamp-3">{description}</p>
-              </div>
-
-              <div className="relative mt-4 flex items-center gap-1 text-primary text-xs font-medium group-hover:gap-2 transition-all">
-                Detaylı Bilgi
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-          </>
-        )}
-
-        {isWide && image && (
-          <>
-            <div className="absolute inset-0 overflow-hidden">
-              <Image
-                src={image}
-                alt={title}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover group-hover:scale-110 transition-transform duration-500 opacity-30"
-                unoptimized={isRemoteImage}
-              />
-              <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-primary/20" />
-            </div>
-            <div className="relative p-5 md:p-6 w-full flex flex-col justify-between min-h-[180px]">
-              <div className="fluid-shape w-32 h-32 bg-primary/10 -top-10 -right-10 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
-              <div className="relative">
-                <div className="text-primary mb-3">{iconMap[icon] || iconMap.Ring}</div>
-                <h3 className="font-headline font-bold text-foreground mb-2 text-lg">{title}</h3>
-                <p className="text-muted text-xs leading-relaxed line-clamp-2">{description}</p>
-              </div>
-              <div className="relative mt-3 flex items-center gap-1 text-primary text-xs font-medium group-hover:gap-2 transition-all">
-                Detaylı Bilgi
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-          </>
-        )}
+        </div>
       </GlassCard>
     </Link>
   );
@@ -225,7 +136,7 @@ export async function ServiceGrid({ services: externalServices }: { services?: A
           <div className="w-20 h-0.5 bg-primary mx-auto mt-6" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[180px] md:auto-rows-[200px] lg:auto-rows-[220px] grid-flow-dense">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
           {services.map((service, i) => (
             <ServiceCard key={service.slug} title={service.title} slug={service.slug} description={service.description} icon={service.icon} image={service.image} index={i} />
           ))}
