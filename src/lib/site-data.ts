@@ -19,8 +19,12 @@ const LEGACY_R2_HOST = /https:\/\/pub-[a-z0-9]+\.r2\.dev/g;
 const envPublicUrl = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "");
 const CDN_URL = envPublicUrl && !envPublicUrl.includes(".r2.dev") ? envPublicUrl : "https://cdn.zahidemorganizasyon.com";
 
+// GECICI: cdn.zahidemorganizasyon.com su an bucket'a bagli degil (404 donuyor),
+// bu yuzden cevirme kapali. Cloudflare'de custom domain duzelince true yapin.
+const REWRITE_LEGACY_R2 = false;
+
 export function toCdnUrl(url: string): string {
-  return url.replace(LEGACY_R2_HOST, CDN_URL);
+  return REWRITE_LEGACY_R2 ? url.replace(LEGACY_R2_HOST, CDN_URL) : url;
 }
 
 function rewriteUrls<T>(value: T): T {
