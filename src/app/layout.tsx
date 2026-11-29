@@ -4,6 +4,7 @@ import "./globals.css";
 import { getSettings } from "@/lib/site-data";
 
 import { WebSiteSchema } from "@/components/seo/SchemaJsonLd";
+import { CustomCode } from "@/components/seo/CustomCode";
 
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -71,8 +72,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {s.googleAnalytics && (
           <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${s.googleAnalytics}');` }} />
         )}
+        <CustomCode html={s.customHeadCode} id="head" />
       </head>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
+        <CustomCode html={s.customBodyCode} id="body" />
         {children}
       </body>
     </html>

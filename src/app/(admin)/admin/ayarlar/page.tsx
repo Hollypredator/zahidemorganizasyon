@@ -21,6 +21,8 @@ interface Settings {
   seoTitle: string;
   seoDescription: string;
   googleAnalytics: string;
+  customHeadCode: string;
+  customBodyCode: string;
 }
 
 const defaultSettings: Settings = {
@@ -39,6 +41,8 @@ const defaultSettings: Settings = {
   seoTitle: "",
   seoDescription: "",
   googleAnalytics: "",
+  customHeadCode: "",
+  customBodyCode: "",
 };
 
 const tabs = [
@@ -47,6 +51,7 @@ const tabs = [
   { id: "contact", label: "İletişim", icon: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" },
   { id: "social", label: "Sosyal Medya", icon: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" },
   { id: "seo", label: "SEO", icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" },
+  { id: "code", label: "Özel Kod", icon: "M16 18l6-6-6-6M8 6l-6 6 6 6" },
 ];
 
 export default function AdminAyarlarPage() {
@@ -184,6 +189,38 @@ export default function AdminAyarlarPage() {
             <div>
               <label className="block text-sm font-medium text-foreground/80 mb-1">Google Analytics ID</label>
               <input type="text" value={settings.googleAnalytics} onChange={(e) => update("googleAnalytics", e.target.value)} className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-sm" placeholder="G-XXXXXXXXXX" />
+            </div>
+          </div>
+        )}
+
+        {activeTab === "code" && (
+          <div className="space-y-5">
+            <p className="text-sm text-foreground/60">
+              Google Analytics, Google Ads, Tag Manager, Meta Pixel gibi ölçüm kodlarını buraya yapıştırın. Kod sitenin tüm sayfalarında çalışır. Kaydettikten sonra sitede birkaç saniye içinde görünür.
+            </p>
+            <div>
+              <label className="block text-sm font-medium text-foreground/80 mb-1">Head Kodu</label>
+              <p className="text-xs text-foreground/50 mb-2">Sayfanın &lt;head&gt; bölümünün sonuna eklenir. Google etiketi (gtag) ve çoğu ölçüm kodu buraya girer.</p>
+              <textarea
+                value={settings.customHeadCode}
+                onChange={(e) => update("customHeadCode", e.target.value)}
+                rows={10}
+                spellCheck={false}
+                className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-xs font-mono"
+                placeholder={"<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX\"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-XXXXXXXXXX');\n</script>"}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-foreground/80 mb-1">Body Kodu</label>
+              <p className="text-xs text-foreground/50 mb-2">&lt;body&gt; açıldıktan hemen sonra eklenir. Tag Manager&apos;ın &lt;noscript&gt; kodu gibi body gerektiren kodlar için.</p>
+              <textarea
+                value={settings.customBodyCode}
+                onChange={(e) => update("customBodyCode", e.target.value)}
+                rows={8}
+                spellCheck={false}
+                className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-white/30 focus:border-primary focus:outline-none text-xs font-mono"
+                placeholder={"<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX\" height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>"}
+              />
             </div>
           </div>
         )}
