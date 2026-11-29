@@ -42,7 +42,7 @@ function rewriteUrls<T>(value: T): T {
 const warnedKeys = new Set<string>();
 
 function cachedQuery<T>(key: string, query: () => Promise<T>, buildFallback: T) {
-  const cached = unstable_cache(async () => rewriteUrls(await query()), ["site-data-v1", key], {
+  const cached = unstable_cache(async () => rewriteUrls(await query()), ["site-data-v2", key], {
     tags: [SITE_DATA_TAG],
   });
   return async (): Promise<T> => {
