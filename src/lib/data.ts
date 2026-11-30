@@ -92,7 +92,7 @@ export const services = [
     slug: "kina-organizasyonu",
     description: "Kına tahtı, bindallı, davul şov ve unutulmaz kına gecesi konseptleri.",
     icon: "Celebration",
-    image: "/images/service-kina.jpg",
+    image: "",
     longDescription: "Geleneksel ve modern kına gecesi konseptleri: kına tahtı, nedime ekibi, bindallı, davul şov ve ikram düzeni. Sultanbeyli merkezli ekibimizle tüm İstanbul'da anahtar teslim kına organizasyonu.",
   },
   {
