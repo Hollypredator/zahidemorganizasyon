@@ -14,6 +14,9 @@ export async function POST(req: NextRequest) {
     const folder = (formData.get("folder") as string) || "uploads";
 
     if (!file) return NextResponse.json({ error: "Dosya gerekli" }, { status: 400 });
+    if (!file.type || !file.type.startsWith("image/")) return NextResponse.json({ error: "Yalnızca görsel dosyaları yüklenebilir" }, { status: 400 });
+    if (file.size > 25 * 1024 * 1024) return NextResponse.json({ error: "Görsel en fazla 25 MB olabilir" }, { status: 400 });
+    if (!/^[a-z0-9/_-]{1,60}$/i.test(folder)) return NextResponse.json({ error: "Geçersiz klasör" }, { status: 400 });
 
     const buffer = Buffer.from(await file.arrayBuffer());
 

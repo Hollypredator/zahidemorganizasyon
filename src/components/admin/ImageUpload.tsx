@@ -20,7 +20,7 @@ const MAX_UPLOAD_DIMENSION = 2000;
 // Vercel serverless functions cap request bodies at 4.5MB, and desktop camera
 // photos routinely exceed that. Downscale + re-encode in the browser first so
 // the upload always fits, regardless of the original file's size or EXIF orientation.
-async function compressImage(file: File): Promise<Blob> {
+export async function compressImage(file: File): Promise<Blob> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const scale = Math.min(1, MAX_UPLOAD_DIMENSION / Math.max(bitmap.width, bitmap.height));

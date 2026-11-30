@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Modal, ConfirmDialog } from "@/components/admin/Modal";
 import { ImageUpload } from "@/components/admin/ImageUpload";
@@ -74,6 +74,13 @@ export default function AdminBlogPage() {
   const [filter, setFilter] = useState<"all" | "published" | "draft" | "trash">("all");
   const [permanentId, setPermanentId] = useState<string | null>(null);
   const toast = useToast();
+  const [editorKey, setEditorKey] = useState(0);
+  const [draft, setDraft] = useState<{ form: typeof emptyPost; savedAt: number } | null>(null);
+  const initialRef = useRef(JSON.stringify(emptyPost));
+
+  // Taslak: yazarken tarayicida otomatik saklanir, kapanirsa/yenilenirse geri yuklenebilir.
+  const draftKey = (id?: string | null) => `zahidem-blog-taslak:${id ?? "yeni"}`;
+  const dirty = modalOpen && JSON.stringify(form) !== initialRef.current;
 
   const fetchData = async () => {
     try {
@@ -87,10 +94,43 @@ export default function AdminBlogPage() {
 
   useEffect(() => { fetchData(); }, []);
 
-  const openNew = () => { setEditing(null); setForm(emptyPost); setModalOpen(true); };
+  useEffect(() => {
+    if (!modalOpen || JSON.stringify(form) === initialRef.current) return;
+    const t = setTimeout(() => {
+      try { localStorage.setItem(draftKey(editing?.id), JSON.stringify({ form, savedAt: Date.now() })); } catch {}
+    }, 800);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, modalOpen]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const loadDraft = (id: string | null, initial: typeof emptyPost) => {
+    initialRef.current = JSON.stringify(initial);
+    try {
+      const raw = localStorage.getItem(draftKey(id));
+      const parsed = raw ? JSON.parse(raw) : null;
+      setDraft(parsed && JSON.stringify(parsed.form) !== initialRef.current ? parsed : null);
+    } catch { setDraft(null); }
+    setEditorKey((k) => k + 1);
+  };
+
+  const closeModal = () => {
+    if (dirty && !window.confirm("Kaydedilmemiş değişiklikler var. Kapatırsanız yazdıklarınız taslak olarak saklanır, yazıyı tekrar açtığınızda geri yükleyebilirsiniz. Kapatılsın mı?")) return;
+    setModalOpen(false);
+  };
+
+  const openNew = () => { setEditing(null); setForm(emptyPost); loadDraft(null, emptyPost); setModalOpen(true); };
   const openEdit = (p: Post) => {
     setEditing(p);
-    setForm({ title: p.title, slug: p.slug, content: p.content, excerpt: p.excerpt || "", category: p.category, image: p.image, author: p.author, published: p.published, seoTitle: p.seoTitle || "", seoDescription: p.seoDescription || "", focusKeyword: p.focusKeyword || "", tags: p.tags || "" });
+    const f = { title: p.title, slug: p.slug, content: p.content, excerpt: p.excerpt || "", category: p.category, image: p.image, author: p.author, published: p.published, seoTitle: p.seoTitle || "", seoDescription: p.seoDescription || "", focusKeyword: p.focusKeyword || "", tags: p.tags || "" };
+    setForm(f);
+    loadDraft(p.id, f);
     setModalOpen(true);
   };
 
@@ -105,7 +145,7 @@ export default function AdminBlogPage() {
       const method = editing ? "PUT" : "POST";
       const body = editing ? { id: editing.id, ...form } : form;
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (res.ok) { toast(editing ? "Yazı güncellendi" : "Yazı eklendi", "success"); setModalOpen(false); fetchData(); }
+      if (res.ok) { toast(editing ? "Yazı güncellendi" : "Yazı eklendi", "success"); try { localStorage.removeItem(draftKey(editing?.id)); } catch {} setDraft(null); setModalOpen(false); fetchData(); }
       else toast((await res.json().catch(() => ({}))).error || "Hata oluştu", "error");
     } catch { toast("Bağlantı hatası", "error"); }
   };
@@ -224,8 +264,17 @@ export default function AdminBlogPage() {
         )}
       </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Yazı Düzenle" : "Yeni Blog Yazısı"} size="xl">
+      <Modal open={modalOpen} onClose={closeModal} title={editing ? "Yazı Düzenle" : "Yeni Blog Yazısı"} size="xl">
         <form onSubmit={handleSubmit} className="space-y-5">
+          {draft && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/50 bg-amber-50/60 px-4 py-3 text-sm text-amber-800">
+              <span>Kaydedilmemiş bir taslak bulundu ({new Date(draft.savedAt).toLocaleString("tr-TR")}).</span>
+              <span className="flex gap-3">
+                <button type="button" className="font-semibold hover:underline" onClick={() => { setForm(draft.form); setEditorKey((k) => k + 1); setDraft(null); toast("Taslak geri yüklendi", "success"); }}>Geri Yükle</button>
+                <button type="button" className="text-amber-700/70 hover:underline" onClick={() => { try { localStorage.removeItem(draftKey(editing?.id)); } catch {} setDraft(null); }}>Sil</button>
+              </span>
+            </div>
+          )}
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground/80 mb-1">Başlık *</label>
@@ -267,7 +316,7 @@ export default function AdminBlogPage() {
                 {wordCount(form.content)} kelime {wordCount(form.content) < 300 && "(SEO için en az 300 önerilir)"}
               </span>
             </div>
-            <AdminEditor content={form.content} onChange={(html) => setForm({ ...form, content: html })} placeholder="Blog yazısının içeriğini yazın..." />
+            <AdminEditor key={editorKey} content={form.content} onChange={(html) => setForm({ ...form, content: html })} placeholder="Blog yazısının içeriğini yazın..." />
           </div>
 
           <ImageUpload value={form.image || ""} onChange={(url) => setForm({ ...form, image: url })} folder="blog" label="Kapak Görseli" />
@@ -319,7 +368,7 @@ export default function AdminBlogPage() {
           </div>
 
           <div className="flex gap-3 justify-end pt-4 border-t border-white/10">
-            <button type="button" onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-full text-sm text-muted hover:text-foreground hover:bg-white/10 transition-colors">İptal</button>
+            <button type="button" onClick={closeModal} className="px-5 py-2.5 rounded-full text-sm text-muted hover:text-foreground hover:bg-white/10 transition-colors">İptal</button>
             <button type="submit" className="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-dark transition-colors">{editing ? "Güncelle" : "Yayınla"}</button>
           </div>
         </form>
