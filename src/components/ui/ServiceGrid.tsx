@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { services } from "@/lib/data";
-import { GlassCard } from "./GlassCard";
+import { buildBento, BENTO_CLASS } from "@/lib/bento";
+import type { BentoKind } from "@/lib/bento";
 
 const iconMap: Record<string, React.ReactNode> = {
   Ring: (
@@ -68,6 +69,7 @@ export function ServiceCard({
   icon,
   image,
   index,
+  kind = "s",
 }: {
   title: string;
   slug: string;
@@ -75,6 +77,7 @@ export function ServiceCard({
   icon: string;
   image?: string | null;
   index: number;
+  kind?: BentoKind;
 }) {
   // Uploaded service images are already resized/compressed server-side on
   // upload, so skip Next's own optimization pass for them — it re-fetches the
@@ -82,44 +85,49 @@ export function ServiceCard({
   // unreliable for a freshly-provisioned custom domain in a way that direct
   // browser access to the same URL is not.
   const isRemoteImage = !!image && image.startsWith("http");
+  const big = kind === "L";
+  const wide = kind === "W";
+  const tall = kind === "T";
 
-  // Tum kartlar esit boyutta ve gorsel tam gorunur; kac hizmet olursa olsun
-  // (panelden eklenip silinse bile) yerlesim bozulmaz, bos hucre kalmaz.
+  // Kartlar TAM OPAK: yari saydam cam efekti yok, gorsel her boyutta net gorunur.
+  // Gorseli olmayan hizmet (ornegin yeni eklenen) duz altin zemin gosterir.
   return (
-    <Link href={`/hizmetler/${slug}`} className="group relative block">
-      <GlassCard className="p-0 relative overflow-hidden aspect-[4/5] sm:aspect-[4/5]">
-        {image ? (
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-            priority={index < 4}
-            unoptimized={isRemoteImage}
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-primary/10 to-background" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-5">
-          <div className="text-white/90 mb-2">{iconMap[icon] || iconMap.Ring}</div>
-          <h3 className="font-headline font-bold text-white text-lg md:text-xl mb-1">{title}</h3>
-          <p className="text-white/75 text-xs md:text-sm leading-relaxed line-clamp-2">{description}</p>
-          <div className="mt-3 flex items-center gap-1 text-white/90 text-sm font-medium group-hover:gap-2 transition-all">
-            Detaylı Bilgi
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-            </svg>
-          </div>
+    <Link
+      href={`/hizmetler/${slug}`}
+      className={`group relative block overflow-hidden rounded-xl bg-neutral-900 shadow-lg hover:shadow-2xl transition-shadow duration-300 ${BENTO_CLASS[kind]}`}
+    >
+      {image ? (
+        <Image
+          src={image}
+          alt={title}
+          fill
+          sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"}
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          priority={index < 4}
+          unoptimized={isRemoteImage}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#d4af37] via-[#b8942a] to-[#4a3b10]" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+      <div className={`absolute bottom-0 left-0 right-0 ${big ? "p-6 md:p-8" : "p-4 md:p-5"}`}>
+        <div className="text-white/90 mb-2">{iconMap[icon] || iconMap.Ring}</div>
+        <h3 className={`font-headline font-bold text-white mb-1 ${big ? "text-xl md:text-2xl" : wide ? "text-lg md:text-xl" : "text-base md:text-lg"}`}>{title}</h3>
+        <p className={`text-white/80 leading-relaxed ${big || tall ? "text-sm line-clamp-3" : "text-xs line-clamp-2"}`}>{description}</p>
+        <div className="mt-3 flex items-center gap-1 text-white text-sm font-medium group-hover:gap-2 transition-all">
+          Detaylı Bilgi
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
+          </svg>
         </div>
-      </GlassCard>
+      </div>
     </Link>
   );
 }
 
 export async function ServiceGrid({ services: externalServices }: { services?: Array<{ title: string; slug: string; description: string; icon: string; image?: string | null }> } = {}) {
   const services = externalServices || (await import("@/lib/data")).services;
+  const layout = buildBento(services.length);
   return (
     <section id="hizmetler" className="relative py-24 overflow-hidden">
       <div className="fluid-shape w-[600px] h-[600px] bg-primary/5 top-0 -left-48" />
@@ -136,9 +144,9 @@ export async function ServiceGrid({ services: externalServices }: { services?: A
           <div className="w-20 h-0.5 bg-primary mx-auto mt-6" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-[260px] lg:auto-rows-[200px] xl:auto-rows-[220px] lg:grid-flow-dense">
           {services.map((service, i) => (
-            <ServiceCard key={service.slug} title={service.title} slug={service.slug} description={service.description} icon={service.icon} image={service.image} index={i} />
+            <ServiceCard key={service.slug} title={service.title} slug={service.slug} description={service.description} icon={service.icon} image={service.image} index={i} kind={layout[i]} />
           ))}
         </div>
       </div>
