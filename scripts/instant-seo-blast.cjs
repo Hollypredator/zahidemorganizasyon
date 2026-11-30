@@ -56,7 +56,7 @@ async function extractUrlsFromSitemap() {
   ];
 
   const services = [
-    "soz-nisan-konsepti", "kina-organizasyonu", "dugun-organizasyonu", "dogum-gunu-organizasyonu",
+    "soz-nisan-konsepti", "dogum-gunu-organizasyonu",
     "sunnet-organizasyonu", "masa-sandalye-kiralama", "balon-aranjmani", "acilis-organizasyonu",
     "kokteyl-organizasyonu", "mezuniyet", "sevgililer-gunu", "piknik-organizasyonu",
     "yapay-cicek-dekoru", "yapay-agac-dekoru"

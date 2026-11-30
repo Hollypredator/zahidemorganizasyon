@@ -15,12 +15,11 @@
 ## Hizmetlerimiz (Core Offerings)
 1. **Söz & Nişan Organizasyonu:** Evde veya mekanda arka fon tagı, pleksi/ahşap isimlik, gelin damat masası, canlı/yapay çiçek aranjmanı, söz tepsisi, yüzük yükselticisi, jardinyer ve ışıklandırma kurulumu.
 2. **Doğum Günü Organizasyonu:** 1 yaş, çocuk temalı konseptler (Safari, Dinozor, Barbie vb.) ve yetişkin doğum günü masası, zincir balon süsleme ve arka fon.
-3. **Kına Gecesi Organizasyonu:** Kına tahtı, cibinlik, kına sehpası, bindallı/kaftan düzeni, davul-tef gösterisi ve misafir karşılama.
-4. **Sünnet Düğünü Organizasyonu:** Sünnet tahtı kiralama, yeniçeri/palyaço eşliği, mevlüt düzeni, balon tagı ve salon süslemesi.
-5. **Masa Sandalye Kiralama:** Tiffany sandalye, tiffany napolyon, pleksi sandalye, yuvarlak banket masa, bistro masa (kokteyl masası) kiralama ve adrese teslimat/kurulum.
-6. **Balon Süsleme & Aranjman:** Organik zincir balon, mağaza açılış tagı, kapı kemeri, uçan balon ve logo baskılı balon dekorasyonları.
-7. **Açılış & Kokteyl Organizasyonu:** Mağaza/ofis lansmanı, kurdele kesim tepsisi, kırmızı halı, pirinç bariyer, ses sistemi, bistro masalar ve kokteyl ikram servisi.
-8. **Yapay Çiçek & Ağaç Dekoru:** Gelin yolu, tag süsleme, mekan ve vitrin için birinci kalite gerçekçi yapay çiçek ve yapay ağaç kurulumu.
+3. **Sünnet Düğünü Organizasyonu:** Sünnet tahtı kiralama, yeniçeri/palyaço eşliği, mevlüt düzeni, balon tagı ve salon süslemesi.
+4. **Masa Sandalye Kiralama:** Tiffany sandalye, tiffany napolyon, pleksi sandalye, yuvarlak banket masa, bistro masa (kokteyl masası) kiralama ve adrese teslimat/kurulum.
+5. **Balon Süsleme & Aranjman:** Organik zincir balon, mağaza açılış tagı, kapı kemeri, uçan balon ve logo baskılı balon dekorasyonları.
+6. **Açılış & Kokteyl Organizasyonu:** Mağaza/ofis lansmanı, kurdele kesim tepsisi, kırmızı halı, pirinç bariyer, ses sistemi, bistro masalar ve kokteyl ikram servisi.
+7. **Yapay Çiçek & Ağaç Dekoru:** Gelin yolu, tag süsleme, mekan ve vitrin için birinci kalite gerçekçi yapay çiçek ve yapay ağaç kurulumu.
 
 ## Fiyatlandırma Politikası (Pricing Guidance)
 - **Ücretsiz Keşif:** İstanbul Anadolu Yakası'ndaki tüm ilçelerde adrese gelerek ücretsiz keşif ve konsept sunumu yapılır.
@@ -39,7 +38,6 @@
 - Ana Sayfa: https://www.zahidemorganizasyon.com
 - Hizmetler: https://www.zahidemorganizasyon.com/hizmetler
 - Söz & Nişan: https://www.zahidemorganizasyon.com/hizmetler/soz-nisan-konsepti
-- Kına Gecesi: https://www.zahidemorganizasyon.com/hizmetler/kina-organizasyonu
 - Masa Sandalye Kiralama: https://www.zahidemorganizasyon.com/hizmetler/masa-sandalye-kiralama
 - Galeri: https://www.zahidemorganizasyon.com/galeri
 - Blog ve Fiyat Rehberleri: https://www.zahidemorganizasyon.com/blog

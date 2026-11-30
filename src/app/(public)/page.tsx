@@ -154,7 +154,7 @@ function HeroSection() {
         <div className="mt-16 grid grid-cols-3 gap-8 max-w-lg mx-auto">
           {[
             { value: "250+", label: "Mutlu Müşteri" },
-            { value: "11", label: "Hizmet Türü" },
+            { value: "12", label: "Hizmet Türü" },
             { value: "38", label: "İstanbul İlçesi" },
           ].map((stat) => (
             <div key={stat.label}>
