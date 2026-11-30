@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { services } from "@/lib/data";
+import { GlassCard } from "./GlassCard";
 import { buildBento, BENTO_CLASS } from "@/lib/bento";
 import type { BentoKind } from "@/lib/bento";
 
@@ -89,38 +90,40 @@ export function ServiceCard({
   const wide = kind === "W";
   const tall = kind === "T";
 
-  // Kartlar TAM OPAK: yari saydam cam efekti yok, gorsel her boyutta net gorunur.
-  // Gorseli olmayan hizmet (ornegin yeni eklenen) duz altin zemin gosterir.
+  // TUM kartlarda gorsel TRANSPARAN (cam efekti): gorsel %30 opaklikla arkada,
+  // ustunde acik renkli perde, yazilar koyu. Boyut sadece yerlesimi belirler.
   return (
-    <Link
-      href={`/hizmetler/${slug}`}
-      className={`group relative block overflow-hidden rounded-xl bg-neutral-900 shadow-lg hover:shadow-2xl transition-shadow duration-300 ${BENTO_CLASS[kind]}`}
-    >
-      {image ? (
-        <Image
-          src={image}
-          alt={title}
-          fill
-          sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"}
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
-          priority={index < 4}
-          unoptimized={isRemoteImage}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#d4af37] via-[#b8942a] to-[#4a3b10]" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-      <div className={`absolute bottom-0 left-0 right-0 ${big ? "p-6 md:p-8" : "p-4 md:p-5"}`}>
-        <div className="text-white/90 mb-2">{iconMap[icon] || iconMap.Ring}</div>
-        <h3 className={`font-headline font-bold text-white mb-1 ${big ? "text-xl md:text-2xl" : wide ? "text-lg md:text-xl" : "text-base md:text-lg"}`}>{title}</h3>
-        <p className={`text-white/80 leading-relaxed ${big || tall ? "text-sm line-clamp-3" : "text-xs line-clamp-2"}`}>{description}</p>
-        <div className="mt-3 flex items-center gap-1 text-white text-sm font-medium group-hover:gap-2 transition-all">
-          Detaylı Bilgi
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-          </svg>
+    <Link href={`/hizmetler/${slug}`} className={`group relative block ${BENTO_CLASS[kind]}`}>
+      <GlassCard className="h-full p-0 relative overflow-hidden">
+        {image && (
+          <div className="absolute inset-0 overflow-hidden">
+            <Image
+              src={image}
+              alt={title}
+              fill
+              sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"}
+              className="object-cover group-hover:scale-110 transition-transform duration-500 opacity-30"
+              priority={index < 4}
+              unoptimized={isRemoteImage}
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-primary/20" />
+          </div>
+        )}
+        <div className={`relative w-full h-full flex flex-col justify-between ${big ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
+          <div className="fluid-shape w-32 h-32 bg-primary/10 -top-10 -right-10 group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
+          <div className="relative">
+            <div className="text-primary mb-3">{iconMap[icon] || iconMap.Ring}</div>
+            <h3 className={`font-headline font-bold text-foreground mb-2 ${big ? "text-xl md:text-2xl" : wide ? "text-lg" : "text-base"}`}>{title}</h3>
+            <p className={`text-muted leading-relaxed ${big ? "text-sm line-clamp-4" : tall ? "text-sm line-clamp-4" : wide ? "text-xs line-clamp-2" : "text-xs line-clamp-3"}`}>{description}</p>
+          </div>
+          <div className="relative mt-3 flex items-center gap-1 text-primary text-xs font-medium group-hover:gap-2 transition-all">
+            Detaylı Bilgi
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
+            </svg>
+          </div>
         </div>
-      </div>
+      </GlassCard>
     </Link>
   );
 }
